@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LabLog — Student Practical Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#0d1117; --surface:#161b22; --surface2:#1c2330; --border:#2a3441;
+  --accent:#4ade80; --accent2:#22d3ee; --accent3:#f97316; --purple:#a78bfa;
+  --text:#e6edf3; --text-muted:#7d8590; --text-dim:#3d4450;
+  --danger:#f85149; --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(74,222,128,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(74,222,128,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.screen{display:none;position:relative;z-index:1;}
+.screen.active{display:flex;}
+/* LOGIN */
+#loginScreen{min-height:100vh;align-items:center;justify-content:center;flex-direction:column;padding:2rem;}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3rem 2.5rem;width:100%;max-width:440px;box-shadow:0 0 60px rgba(74,222,128,0.08),0 20px 60px rgba(0,0,0,0.5);animation:slideUp .6s ease;}
+.logo{font-family:'DM Serif Display',serif;font-size:2.4rem;color:var(--accent);letter-spacing:-1px;margin-bottom:.2rem;}
+.logo span{color:var(--text-muted);font-style:italic;}
+.tagline{font-size:.82rem;color:var(--text-muted);font-family:'DM Mono',monospace;margin-bottom:2rem;letter-spacing:.05em;}
+.role-tabs{display:flex;gap:.5rem;margin-bottom:1.8rem;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.3rem;}
+.role-tab{flex:1;padding:.5rem;border-radius:7px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;transition:all .2s;}
+.role-tab.active{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.form-group{margin-bottom:1.1rem;}
+label{display:block;font-size:.78rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem;}
+input[type=text],input[type=password],input[type=email],select,textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;transition:border-color .2s,box-shadow .2s;outline:none;}
+select option{background:var(--surface);}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,222,128,.12);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.5rem;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;transition:all .2s;}
+.btn-primary{background:var(--accent);color:#000;width:100%;margin-top:.5rem;font-size:.95rem;}
+.btn-primary:hover{background:#86efac;transform:translateY(-1px);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-muted);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:rgba(248,81,73,.15);color:var(--danger);border:1px solid rgba(248,81,73,.3);}
+.btn-danger:hover{background:rgba(248,81,73,.25);}
+.btn-purple{background:rgba(167,139,250,.15);color:var(--purple);border:1px solid rgba(167,139,250,.3);}
+.btn-purple:hover{background:rgba(167,139,250,.25);}
+.toggle-link{text-align:center;margin-top:1.3rem;font-size:.85rem;color:var(--text-muted);}
+.toggle-link a{color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+.error-msg{background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);color:var(--danger);padding:.6rem 1rem;border-radius:8px;font-size:.85rem;margin-bottom:1rem;display:none;}
+.success-msg{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:var(--accent);padding:.6rem 1rem;border-radius:8px;font-size:.85rem;margin-bottom:1rem;display:none;}
+/* APP */
+#appScreen{flex-direction:column;min-height:100vh;}
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px);}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--accent);}
+.nav-right{display:flex;align-items:center;gap:1rem;}
+.role-pill{font-size:.72rem;font-family:'DM Mono',monospace;padding:.2rem .65rem;border-radius:20px;font-weight:600;}
+.role-pill.student{background:rgba(74,222,128,.15);color:var(--accent);border:1px solid rgba(74,222,128,.3);}
+.role-pill.lecturer{background:rgba(34,211,238,.15);color:var(--accent2);border:1px solid rgba(34,211,238,.3);}
+.role-pill.admin{background:rgba(167,139,250,.15);color:var(--purple);border:1px solid rgba(167,139,250,.3);}
+.user-badge{display:flex;align-items:center;gap:.6rem;background:var(--surface2);border:1px solid var(--border);border-radius:30px;padding:.3rem .8rem .3rem .4rem;font-size:.85rem;}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:#000;}
+.avatar.lec{background:linear-gradient(135deg,var(--accent2),#818cf8);}
+.avatar.adm{background:linear-gradient(135deg,var(--purple),var(--danger));}
+.app-body{display:flex;flex:1;max-width:1200px;width:100%;margin:0 auto;padding:2rem;gap:2rem;}
+/* SIDEBAR */
+.sidebar{width:250px;flex-shrink:0;}
+.sidebar-section-title{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:.6rem;padding-left:.5rem;}
+.week-list{display:flex;flex-direction:column;gap:.3rem;margin-bottom:1.5rem;}
+.nav-item{padding:.65rem 1rem;border-radius:8px;cursor:pointer;font-size:.88rem;border:1px solid transparent;transition:all .15s;display:flex;align-items:center;justify-content:space-between;}
+.nav-item:hover{background:var(--surface2);border-color:var(--border);}
+.nav-item.active{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.3);color:var(--accent);font-weight:500;}
+.nav-item.active.lec{background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.3);color:var(--accent2);}
+.nav-item.active.adm{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.3);color:var(--purple);}
+.week-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:0;}
+.nav-item.has-entry .week-dot{opacity:1;}
+.new-entry-btn{width:100%;background:rgba(74,222,128,.1);border:1px dashed rgba(74,222,128,.4);color:var(--accent);border-radius:8px;padding:.65rem 1rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;transition:all .2s;display:flex;align-items:center;gap:.5rem;}
+.new-entry-btn:hover{background:rgba(74,222,128,.18);}
+/* CONTENT */
+.main-content{flex:1;min-width:0;}
+.welcome-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:3rem 2.5rem;text-align:center;}
+.welcome-panel h2{font-family:'DM Serif Display',serif;font-size:2rem;margin-bottom:.5rem;}
+.welcome-panel p{color:var(--text-muted);font-size:.95rem;line-height:1.7;margin-bottom:1.5rem;}
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;text-align:center;}
+.stat-value{font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--accent);}
+.stat-label{font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-top:.2rem;}
+/* ENTRY */
+.entry-form,.entry-view,.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;animation:slideUp .3s ease;}
+.entry-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.8rem;flex-wrap:wrap;gap:1rem;}
+.entry-title{font-family:'DM Serif Display',serif;font-size:1.6rem;}
+.entry-meta{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--text-muted);}
+.section-card,.view-section{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1.2rem 1.4rem;margin-bottom:1.2rem;}
+.section-label{display:flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.8rem;}
+.section-dot{width:8px;height:8px;border-radius:50%;}
+.dot-obs{background:var(--accent2);} .dot-proc{background:var(--accent3);} .dot-res{background:var(--accent);}
+.section-label.obs{color:var(--accent2);} .section-label.proc{color:var(--accent3);} .section-label.res{color:var(--accent);}
+textarea{resize:vertical;min-height:110px;line-height:1.7;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.2rem;}
+.form-actions{display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.5rem;flex-wrap:wrap;}
+.btn-save{background:var(--accent);color:#000;padding:.7rem 2rem;font-weight:600;}
+.btn-save:hover{background:#86efac;}
+.view-text{font-size:.95rem;line-height:1.8;color:var(--text);white-space:pre-wrap;}
+.status-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .75rem;border-radius:30px;font-size:.75rem;font-weight:600;font-family:'DM Mono',monospace;}
+.status-draft{background:rgba(249,115,22,.12);color:var(--accent3);border:1px solid rgba(249,115,22,.3);}
+.status-submitted{background:rgba(74,222,128,.12);color:var(--accent);border:1px solid rgba(74,222,128,.3);}
+.status-reviewed{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.3);}
+/* PANELS */
+.panel-title{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:.8rem;}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:.88rem;}
+thead tr{border-bottom:1px solid var(--border);}
+th{text-align:left;padding:.65rem 1rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:600;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+tbody tr:hover{background:var(--surface2);}
+td{padding:.7rem 1rem;vertical-align:middle;}
+.tag{display:inline-block;padding:.15rem .55rem;border-radius:20px;font-size:.72rem;font-weight:600;font-family:'DM Mono',monospace;}
+.tag-course{background:rgba(34,211,238,.12);color:var(--accent2);border:1px solid rgba(34,211,238,.25);}
+.tag-week{background:rgba(74,222,128,.12);color:var(--accent);border:1px solid rgba(74,222,128,.25);}
+.feedback-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin-top:1.2rem;}
+.feedback-display{background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.25);border-radius:8px;padding:.8rem 1rem;font-size:.9rem;color:var(--purple);line-height:1.7;}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;width:100%;max-width:700px;max-height:90vh;overflow-y:auto;animation:slideUp .3s ease;}
+.modal-title{font-family:'DM Serif Display',serif;font-size:1.4rem;margin-bottom:1.2rem;}
+.modal-actions{display:flex;gap:.8rem;justify-content:flex-end;margin-top:1.5rem;flex-wrap:wrap;}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--surface);border:1px solid var(--accent);color:var(--accent);padding:.8rem 1.4rem;border-radius:10px;font-size:.88rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:999;transform:translateY(100px);opacity:0;transition:all .3s cubic-bezier(.175,.885,.32,1.275);}
+.toast.show{transform:translateY(0);opacity:1;}
+.filter-bar{display:flex;gap:.8rem;margin-bottom:1.2rem;flex-wrap:wrap;}
+.filter-bar input,.filter-bar select{width:auto;flex:1;min-width:140px;padding:.55rem .9rem;font-size:.88rem;}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.app-body{flex-direction:column;padding:1rem;}.sidebar{width:100%;}.form-row{grid-template-columns:1fr;}.stats-strip{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-card">
+    <div class="logo">Lab<span>Log</span></div>
+    <div class="tagline">// student practical journal</div>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="switchRoleTab('student',this)">🎓 Student</button>
+      <button class="role-tab" onclick="switchRoleTab('lecturer',this)">📋 Lecturer</button>
+      <button class="role-tab" onclick="switchRoleTab('admin',this)">🛡 Admin</button>
+    </div>
+    <div id="loginError" class="error-msg"></div>
+    <div id="loginSuccess" class="success-msg"></div>
+
+    <!-- Student -->
+    <div id="tab-student">
+      <div id="studentLogin">
+        <div class="form-group"><label>Student ID</label><input type="text" id="s_id" placeholder="e.g. STU-2024-001"/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="s_pass" placeholder="••••••••"/></div>
+        <button class="btn btn-primary" onclick="handleLogin('student')">Sign In →</button>
+        <div class="toggle-link">No account? <a onclick="toggleStudentForm(true)">Register here</a></div>
+      </div>
+      <div id="studentRegister" style="display:none">
+        <div class="form-group"><label>Full Name</label><input type="text" id="sr_name" placeholder="Jane Doe"/></div>
+        <div class="form-group"><label>Student ID</label><input type="text" id="sr_id" placeholder="STU-2024-001"/></div>
+        <div class="form-group"><label>Course / Programme</label><select id="sr_course"><option value="">— Select Course —</option></select></div>
+        <div class="form-group"><label>Password</label><input type="password" id="sr_pass" placeholder="Choose a password"/></div>
+        <button class="btn btn-primary" onclick="handleRegister()">Create Account →</button>
+        <div class="toggle-link">Already registered? <a onclick="toggleStudentForm(false)">Sign in</a></div>
+      </div>
+    </div>
+
+    <!-- Lecturer -->
+    <div id="tab-lecturer" style="display:none">
+      <div class="form-group"><label>Lecturer ID</label><input type="text" id="l_id" placeholder="LEC-001"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="l_pass" placeholder="••••••••"/></div>
+      <button class="btn btn-primary" onclick="handleLogin('lecturer')">Sign In →</button>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-top:1rem;text-align:center;">Accounts created by admin. Demo: LEC-001 / lec123</p>
+    </div>
+
+    <!-- Admin -->
+    <div id="tab-admin" style="display:none">
+      <div class="form-group"><label>Admin ID</label><input type="text" id="a_id" placeholder="ADMIN"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="a_pass" placeholder="••••••••"/></div>
+      <button class="btn btn-primary" onclick="handleLogin('admin')">Sign In →</button>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-top:1rem;text-align:center;">Demo: ADMIN / admin123</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" class="screen">
+  <nav>
+    <div class="nav-logo">LabLog</div>
+    <div class="nav-right">
+      <span class="role-pill" id="navRolePill"></span>
+      <div class="user-badge">
+        <div class="avatar" id="navAvatar">?</div>
+        <span id="navName">User</span>
+      </div>
+      <button class="btn btn-outline" onclick="logout()" style="padding:.4rem .9rem;font-size:.82rem;">Sign out</button>
+    </div>
+  </nav>
+  <div class="app-body">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content" id="mainContent"></main>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const DB = {
+  users:     JSON.parse(localStorage.getItem('ll2_users')    || '{}'),
+  entries:   JSON.parse(localStorage.getItem('ll2_entries')  || '{}'),
+  courses:   JSON.parse(localStorage.getItem('ll2_courses')  || '{}'),
+  lecturers: JSON.parse(localStorage.getItem('ll2_lec')      || '{}'),
+  save(){
+    localStorage.setItem('ll2_users',   JSON.stringify(this.users));
+    localStorage.setItem('ll2_entries', JSON.stringify(this.entries));
+    localStorage.setItem('ll2_courses', JSON.stringify(this.courses));
+    localStorage.setItem('ll2_lec',     JSON.stringify(this.lecturers));
+  }
+};
+
+let currentUser=null, currentWeek=null, currentView=null;
+
+// ── SEED ──
+function seedData(){
+  if(!DB.users['ADMIN'])
+    DB.users['ADMIN']={name:'System Admin',id:'ADMIN',role:'admin',pass:'admin123'};
+  if(!DB.courses['BIO101'])
+    DB.courses['BIO101']={code:'BIO101',name:'Biology 101',lecturerId:'LEC-001'};
+  if(!DB.courses['CHM201'])
+    DB.courses['CHM201']={code:'CHM201',name:'Chemistry 201',lecturerId:'LEC-002'};
+  if(!DB.lecturers['LEC-001']){
+    DB.lecturers['LEC-001']={name:'Dr. Amina Bello',id:'LEC-001',role:'lecturer',pass:'lec123',courses:['BIO101']};
+    DB.users['LEC-001']=DB.lecturers['LEC-001'];
+  }
+  if(!DB.lecturers['LEC-002']){
+    DB.lecturers['LEC-002']={name:'Prof. James Okafor',id:'LEC-002',role:'lecturer',pass:'lec456',courses:['CHM201']};
+    DB.users['LEC-002']=DB.lecturers['LEC-002'];
+  }
+  if(!DB.users['DEMO-001']){
+    DB.users['DEMO-001']={name:'Demo Student',id:'DEMO-001',role:'student',course:'BIO101',pass:'demo123'};
+    DB.entries['DEMO-001']={'Week 1':{title:'Osmosis in Potato Cells',date:'2026-01-15',
+      observation:'Potato slices in salt solution became flaccid; those in distilled water firmed up.',
+      procedure:'1. Cut 6 potato strips.\n2. Weigh each.\n3. Place 3 in NaCl, 3 in water.\n4. Wait 30 min.\n5. Reweigh.',
+      result:'NaCl strips lost avg 1.2g; water strips gained 0.8g. Osmosis confirmed.',
+      materials:'Potato, scalpel, balance, NaCl, distilled water, beakers',
+      status:'submitted',course:'BIO101',studentId:'DEMO-001',studentName:'Demo Student',
+      savedAt:'2026-01-15T10:00:00Z',feedback:'',feedbackBy:'',feedbackAt:''}};
+  }
+  DB.save();
+  populateCourseDropdown();
+}
+
+function populateCourseDropdown(){
+  const sel=document.getElementById('sr_course');
+  if(!sel) return;
+  sel.innerHTML='<option value="">— Select Course —</option>';
+  Object.values(DB.courses).forEach(c=>{
+    sel.innerHTML+=`<option value="${c.code}">${c.name} (${c.code})</option>`;
+  });
+}
+
+// ── AUTH ──
+let activeRoleTab='student';
+function switchRoleTab(role,btn){
+  activeRoleTab=role;
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['student','lecturer','admin'].forEach(r=>{
+    document.getElementById('tab-'+r).style.display=r===role?'block':'none';
+  });
+  hideMessages();
+}
+function toggleStudentForm(reg){
+  document.getElementById('studentLogin').style.display=reg?'none':'block';
+  document.getElementById('studentRegister').style.display=reg?'block':'none';
+  hideMessages();
+}
+function hideMessages(){
+  document.getElementById('loginError').style.display='none';
+  document.getElementById('loginSuccess').style.display='none';
+}
+function showLoginError(m){const e=document.getElementById('loginError');e.textContent=m;e.style.display='block';}
+function showLoginSuccess(m){const e=document.getElementById('loginSuccess');e.textContent=m;e.style.display='block';}
+
+function handleRegister(){
+  const name=document.getElementById('sr_name').value.trim();
+  const id=document.getElementById('sr_id').value.trim().toUpperCase();
+  const course=document.getElementById('sr_course').value;
+  const pass=document.getElementById('sr_pass').value;
+  if(!name||!id||!course||!pass){showLoginError('Please fill in all fields.');return;}
+  if(DB.users[id]){showLoginError('Student ID already registered.');return;}
+  DB.users[id]={name,id,role:'student',course,pass};
+  DB.entries[id]={};
+  DB.save();
+  showLoginSuccess('✓ Account created! Please sign in.');
+  toggleStudentForm(false);
+}
+
+function handleLogin(role){
+  let id,pass;
+  if(role==='student'){id=document.getElementById('s_id').value.trim().toUpperCase();pass=document.getElementById('s_pass').value;}
+  else if(role==='lecturer'){id=document.getElementById('l_id').value.trim().toUpperCase();pass=document.getElementById('l_pass').value;}
+  else{id=document.getElementById('a_id').value.trim().toUpperCase();pass=document.getElementById('a_pass').value;}
+  const user=DB.users[id];
+  if(!user||user.pass!==pass||user.role!==role){showLoginError('Invalid credentials.');return;}
+  currentUser=user;
+  enterApp();
+}
+
+function logout(){
+  currentUser=null;currentWeek=null;currentView=null;
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+  ['s_id','s_pass','l_id','l_pass','a_id','a_pass'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+// ── ENTER APP ──
+function enterApp(){
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('appScreen').classList.add('active');
+  const pill=document.getElementById('navRolePill');
+  const av=document.getElementById('navAvatar');
+  document.getElementById('navName').textContent=currentUser.name.split(' ')[0];
+  av.textContent=currentUser.name.charAt(0).toUpperCase();
+  pill.textContent=currentUser.role.charAt(0).toUpperCase()+currentUser.role.slice(1);
+  pill.className='role-pill '+currentUser.role;
+  av.className='avatar'+(currentUser.role==='lecturer'?' lec':currentUser.role==='admin'?' adm':'');
+  if(currentUser.role==='student') renderStudentApp();
+  if(currentUser.role==='lecturer') renderLecturerApp();
+  if(currentUser.role==='admin') renderAdminApp();
+}
+
+// ══════════════════════════════════════
+//  STUDENT PORTAL
+// ══════════════════════════════════════
+function getUserEntries(){return DB.entries[currentUser.id]||{};}
+window.getUserEntries=getUserEntries;
+
+function renderStudentApp(){renderStudentSidebar();renderStudentWelcome();}
+
+function renderStudentSidebar(){
+  const entries=getUserEntries();
+  const weeks=Object.keys(entries).sort((a,b)=>parseInt(b.replace('Week ',''))-parseInt(a.replace('Week ','')));
+  document.getElementById('appSidebar').innerHTML=`
+    <div class="sidebar-section-title">My Entries</div>
+    <div class="week-list" id="weekList">
+      ${weeks.map(wk=>`<div class="nav-item has-entry${currentWeek===wk?' active':''}" onclick="openWeek('${wk}')">
+        <span>${wk}</span><span class="week-dot"></span></div>`).join('')}
+    </div>
+    <button class="new-entry-btn" onclick="openNewEntry()">＋ New Week Entry</button>`;
+}
+
+function renderStudentWelcome(){
+  const entries=getUserEntries();
+  const total=Object.keys(entries).length;
+  const submitted=Object.values(entries).filter(e=>e.status==='submitted'||e.status==='reviewed').length;
+  const reviewed=Object.values(entries).filter(e=>e.status==='reviewed').length;
+  const course=DB.courses[currentUser.course];
+  const lecName=course&&DB.lecturers[course.lecturerId]?DB.lecturers[course.lecturerId].name:'—';
+  document.getElementById('mainContent').innerHTML=`
+    <div class="stats-strip">
+      <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total</div></div>
+      <div class="stat-card"><div class="stat-value">${submitted}</div><div class="stat-label">Submitted</div></div>
+      <div class="stat-card"><div class="stat-value">${total-submitted}</div><div class="stat-label">Drafts</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:var(--purple)">${reviewed}</div><div class="stat-label">Reviewed</div></div>
+    </div>
+    <div class="welcome-panel">
+      <h2>Welcome back, ${currentUser.name.split(' ')[0]} 👋</h2>
+      <p><strong>${course?course.name:currentUser.course}</strong><br>Lecturer: ${lecName}<br>
+      Select a week from the sidebar or create a new entry.</p>
+      <button class="btn btn-primary" style="width:auto;padding:.7rem 2rem;" onclick="openNewEntry()">＋ New Week Entry</button>
+    </div>`;
+}
+
+function openWeek(wk){currentWeek=wk;renderStudentSidebar();renderEntryView();}
+
+function openNewEntry(){
+  const entries=getUserEntries();
+  const nums=Object.keys(entries).map(k=>parseInt(k.replace('Week ',''))).filter(n=>!isNaN(n));
+  const next=nums.length?Math.max(...nums)+1:1;
+  currentWeek=`Week ${next}`;
+  renderStudentSidebar();
+  renderEntryForm({});
+}
+
+function renderEntryView(){
+  const entries=getUserEntries();
+  const e=entries[currentWeek]||{};
+  const submitted=e.status==='submitted'||e.status==='reviewed';
+  const reviewed=e.status==='reviewed';
+  const course=DB.courses[currentUser.course];
+  document.getElementById('mainContent').innerHTML=`
+    <div class="entry-view">
+      <div class="entry-header">
+        <div>
+          <div class="entry-title">${currentWeek}${e.title?' — '+e.title:''}</div>
+          <div class="entry-meta">${e.date||''} · ${course?course.name:currentUser.course||''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;">
+          <span class="status-badge ${reviewed?'status-reviewed':submitted?'status-submitted':'status-draft'}">
+            ${reviewed?'★ Reviewed':submitted?'✓ Submitted':'◎ Draft'}
+          </span>
+          ${!submitted?`<button class="btn btn-outline" onclick="renderEntryForm(getUserEntries()['${currentWeek}']||{})" style="padding:.5rem 1rem;font-size:.85rem;">✎ Edit</button>`:''}
+        </div>
+      </div>
+      <div class="view-section"><div class="section-label obs"><span class="section-dot dot-obs"></span>Observation</div>
+        <div class="view-text">${e.observation||'<span style="color:var(--text-dim)">No observation recorded.</span>'}</div></div>
+      <div class="view-section"><div class="section-label proc"><span class="section-dot dot-proc"></span>Procedure</div>
+        <div class="view-text">${e.procedure||'<span style="color:var(--text-dim)">No procedure recorded.</span>'}</div></div>
+      <div class="view-section"><div class="section-label res"><span class="section-dot dot-res"></span>Results / Conclusion</div>
+        <div class="view-text">${e.result||'<span style="color:var(--text-dim)">No result recorded.</span>'}</div></div>
+      ${e.materials?`<div class="view-section"><div class="section-label" style="color:var(--text-muted)"><span class="section-dot" style="background:var(--text-muted)"></span>Materials</div>
+        <div class="view-text">${e.materials}</div></div>`:''}
+      ${e.feedback?`<div class="feedback-box">
+        <div class="section-label" style="color:var(--purple);margin-bottom:.6rem;">📝 Lecturer Feedback</div>
+        <div class="feedback-display">${e.feedback}</div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-top:.5rem;font-family:'DM Mono',monospace;">
+          — ${e.feedbackBy||'Lecturer'} · ${e.feedbackAt?new Date(e.feedbackAt).toLocaleDateString():''}</div>
+      </div>`:''}
+    </div>`;
+}
+
+function renderEntryForm(e){
+  e=e||{};
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('mainContent').innerHTML=`
+    <div class="entry-form">
+      <div class="entry-header">
+        <div class="entry-title">${currentWeek}</div>
+        <span class="status-badge status-draft">◎ Draft</span>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin:0"><label>Experiment Title</label>
+          <input type="text" id="f_title" placeholder="e.g. Osmosis in Plant Cells" value="${e.title||''}"/></div>
+        <div class="form-group" style="margin:0"><label>Date</label>
+          <input type="text" id="f_date" placeholder="YYYY-MM-DD" value="${e.date||today}"/></div>
+      </div>
+      <div class="section-card"><div class="section-label obs"><span class="section-dot dot-obs"></span>Observation</div>
+        <textarea id="f_obs" placeholder="Describe what you observed during the practical…">${e.observation||''}</textarea></div>
+      <div class="section-card"><div class="section-label proc"><span class="section-dot dot-proc"></span>Procedure</div>
+        <textarea id="f_proc" placeholder="Step-by-step procedure carried out…">${e.procedure||''}</textarea></div>
+      <div class="section-card"><div class="section-label res"><span class="section-dot dot-res"></span>Results / Conclusion</div>
+        <textarea id="f_res" placeholder="Record your results and state your conclusion…">${e.result||''}</textarea></div>
+      <div class="form-group"><label>Materials Used (optional)</label>
+        <input type="text" id="f_mat" placeholder="e.g. Microscope, Beakers, NaCl solution…" value="${e.materials||''}"/></div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="cancelEdit()">Cancel</button>
+        <button class="btn btn-save btn" onclick="saveEntry('draft')">Save Draft</button>
+        <button class="btn btn-primary" style="width:auto;padding:.7rem 1.5rem;" onclick="saveEntry('submitted')">Submit to Lecturer ✓</button>
+      </div>
+    </div>`;
+}
+
+function saveEntry(status){
+  const entries=getUserEntries();
+  const prev=entries[currentWeek]||{};
+  entries[currentWeek]={
+    title:document.getElementById('f_title').value.trim(),
+    date:document.getElementById('f_date').value.trim(),
+    observation:document.getElementById('f_obs').value.trim(),
+    procedure:document.getElementById('f_proc').value.trim(),
+    result:document.getElementById('f_res').value.trim(),
+    materials:document.getElementById('f_mat').value.trim(),
+    status,course:currentUser.course,
+    studentId:currentUser.id,studentName:currentUser.name,
+    savedAt:new Date().toISOString(),
+    feedback:prev.feedback||'',feedbackBy:prev.feedbackBy||'',feedbackAt:prev.feedbackAt||''
+  };
+  DB.entries[currentUser.id]=entries;
+  DB.save();
+  renderStudentSidebar();
+  renderEntryView();
+  showToast(status==='submitted'?'✓ Entry submitted to lecturer!':'✓ Draft saved');
+}
+
+function cancelEdit(){
+  const entries=getUserEntries();
+  if(entries[currentWeek]) renderEntryView();
+  else{currentWeek=null;renderStudentSidebar();renderStudentWelcome();}
+}
+
+// ══════════════════════════════════════
+//  LECTURER PORTAL
+// ══════════════════════════════════════
+function renderLecturerApp(){
+  currentView='submissions';
+  const myCourses=currentUser.courses||[];
+  document.getElementById('appSidebar').innerHTML=`
+    <div class="sidebar-section-title">Menu</div>
+    <div class="week-list">
+      <div class="nav-item active lec" onclick="lecView('submissions',this)">📥 Submissions</div>
+      <div class="nav-item" onclick="lecView('reviewed',this)">★ Reviewed</div>
+      <div class="nav-item" onclick="lecView('students',this)">👥 My Students</div>
+    </div>
+    <div class="sidebar-section-title" style="margin-top:1rem">My Courses</div>
+    ${myCourses.map(c=>`<div class="nav-item" style="cursor:default;">
+      <span class="tag tag-course">${c}</span>&nbsp;${DB.courses[c]?DB.courses[c].name:c}</div>`).join('')}`;
+  renderLecturerSubmissions();
+}
+
+function lecView(view,el){
+  currentView=view;
+  document.querySelectorAll('#appSidebar .nav-item').forEach(i=>i.classList.remove('active','lec'));
+  if(el){el.classList.add('active','lec');}
+  if(view==='submissions') renderLecturerSubmissions();
+  if(view==='reviewed')    renderLecturerReviewed();
+  if(view==='students')    renderLecturerStudents();
+}
+
+function getLecRows(statusFilter){
+  const myCourses=currentUser.courses||[];
+  const rows=[];
+  Object.keys(DB.entries).forEach(uid=>{
+    const user=DB.users[uid];
+    if(!user||user.role!=='student'||!myCourses.includes(user.course)) return;
+    Object.keys(DB.entries[uid]).forEach(wk=>{
+      const e=DB.entries[uid][wk];
+      if(!e) return;
+      if(statusFilter&&e.status!==statusFilter) return;
+      rows.push({uid,wk,e,user});
+    });
+  });
+  return rows.sort((a,b)=>new Date(b.e.savedAt)-new Date(a.e.savedAt));
+}
+
+function renderLecturerSubmissions(){
+  const rows=getLecRows('submitted');
+  document.getElementById('mainContent').innerHTML=`
+    <div class="panel">
+      <div class="panel-title">📥 Pending Submissions <span style="font-size:1rem;color:var(--text-muted);font-family:'DM Mono',monospace;">(${rows.length})</span></div>
+      ${rows.length===0?`<p style="color:var(--text-muted);text-align:center;padding:2rem 0;">No pending submissions.</p>`:`
+      <div class="table-wrap"><table>
+        <thead><tr><th>Student</th><th>Course</th><th>Week</th><th>Experiment</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody>${rows.map(({uid,wk,e,user})=>`<tr>
+          <td>${user.name}</td>
+          <td><span class="tag tag-course">${user.course}</span></td>
+          <td><span class="tag tag-week">${wk}</span></td>
+          <td>${e.title||'—'}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:.8rem;">${e.date||'—'}</td>
+          <td><button class="btn btn-outline" style="padding:.35rem .8rem;font-size:.8rem;" onclick="openReviewModal('${uid}','${wk}')">Review</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>`}
+    </div>`;
+}
+
+function renderLecturerReviewed(){
+  const rows=getLecRows('reviewed');
+  document.getElementById('mainContent').innerHTML=`
+    <div class="panel">
+      <div class="panel-title">★ Reviewed Entries <span style="font-size:1rem;color:var(--text-muted);font-family:'DM Mono',monospace;">(${rows.length})</span></div>
+      ${rows.length===0?`<p style="color:var(--text-muted);text-align:center;padding:2rem 0;">No reviewed entries yet.</p>`:`
+      <div class="table-wrap"><table>
+        <thead><tr><th>Student</th><th>Course</th><th>Week</th><th>Experiment</th><th>Feedback</th><th>Action</th></tr></thead>
+        <tbody>${rows.map(({uid,wk,e,user})=>`<tr>
+          <td>${user.name}</td>
+          <td><span class="tag tag-course">${user.course}</span></td>
+          <td><span class="tag tag-week">${wk}</span></td>
+          <td>${e.title||'—'}</td>
+          <td style="font-size:.82rem;color:var(--purple);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${e.feedback||'—'}</td>
+          <td><button class="btn btn-outline" style="padding:.35rem .8rem;font-size:.8rem;" onclick="openReviewModal('${uid}','${wk}')">View</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>`}
+    </div>`;
+}
+
+function renderLecturerStudents(){
+  const myCourses=currentUser.courses||[];
+  const students=Object.values(DB.users).filter(u=>u.role==='student'&&myCourses.includes(u.course));
+  document.getElementById('mainContent').innerHTML=`
+    <div class="panel">
+      <div class="panel-title">👥 My Students (${students.length})</div>
+      ${students.length===0?`<p style="color:var(--text-muted);text-align:center;padding:2rem 0;">No students enrolled yet.</p>`:`
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Student ID</th><th>Course</th><th>Entries</th><th>Submitted</th></tr></thead>
+        <tbody>${students.map(u=>{
+          const ents=DB.entries[u.id]||{};
+          const tot=Object.keys(ents).length;
+          const sub=Object.values(ents).filter(e=>e.status==='submitted'||e.status==='reviewed').length;
+          return `<tr><td>${u.name}</td><td style="font-family:'DM Mono',monospace;font-size:.82rem;">${u.id}</td>
+            <td><span class="tag tag-course">${u.course}</span></td><td>${tot}</td><td>${sub}</td></tr>`;
+        }).join('')}</tbody>
+      </table></div>`}
+    </div>`;
+}
+
+function openReviewModal(uid,wk){
+  const e=(DB.entries[uid]||{})[wk]||{};
+  const user=DB.users[uid]||{};
+  document.getElementById('modalBox').innerHTML=`
+    <div class="modal-title">Reviewing: ${wk} — ${user.name}</div>
+    <div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--text-muted);margin-bottom:1.2rem;">${e.title||''} · ${e.date||''}</div>
+    <div class="view-section"><div class="section-label obs"><span class="section-dot dot-obs"></span>Observation</div><div class="view-text">${e.observation||'—'}</div></div>
+    <div class="view-section"><div class="section-label proc"><span class="section-dot dot-proc"></span>Procedure</div><div class="view-text">${e.procedure||'—'}</div></div>
+    <div class="view-section"><div class="section-label res"><span class="section-dot dot-res"></span>Results / Conclusion</div><div class="view-text">${e.result||'—'}</div></div>
+    ${e.materials?`<div class="view-section"><div class="section-label" style="color:var(--text-muted)"><span class="section-dot" style="background:var(--text-muted)"></span>Materials</div><div class="view-text">${e.materials}</div></div>`:''}
+    <div class="feedback-box">
+      <label style="color:var(--purple);">📝 Your Feedback</label>
+      <textarea id="modal_feedback" style="margin-top:.5rem;min-height:90px;" placeholder="Write your feedback for the student…">${e.feedback||''}</textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModalDirect()">Close</button>
+      <button class="btn btn-purple" onclick="submitFeedback('${uid}','${wk}')">Save Feedback & Mark Reviewed</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function submitFeedback(uid,wk){
+  const fb=document.getElementById('modal_feedback').value.trim();
+  if(!DB.entries[uid]||!DB.entries[uid][wk]) return;
+  DB.entries[uid][wk].feedback=fb;
+  DB.entries[uid][wk].feedbackBy=currentUser.name;
+  DB.entries[uid][wk].feedbackAt=new Date().toISOString();
+  DB.entries[uid][wk].status='reviewed';
+  DB.save();
+  closeModalDirect();
+  showToast('✓ Feedback saved & entry marked as reviewed');
+  if(currentView==='submissions') renderLecturerSubmissions();
+  else if(currentView==='reviewed') renderLecturerReviewed();
+}
+
+// ══════════════════════════════════════
+//  ADMIN PORTAL
+// ══════════════════════════════════════
+function renderAdminApp(){
+  currentView='overview';
+  document.getElementById('appSidebar').innerHTML=`
+    <div class="sidebar-section-title">Admin Menu</div>
+    <div class="week-list">
+      <div class="nav-item active adm" onclick="adminView('overview',this)">📊 Overview</div>
+      <div class="nav-item" onclick="adminView('students',this)">🎓 All Students</div>
+      <div class="nav-item" onclick="adminView('lecturers',this)">📋 Lecturers</div>
+      <div class="nav-item" onclick="adminView('courses',this)">📚 Courses</div>
+      <div class="nav-item" onclick="adminView('allentries',this)">📄 All Entries</div>
+    </div>`;
+  renderAdminOverview();
+}
+
+function adminView(view,el){
+  currentView=view;
+  document.querySelectorAll('#appSidebar .nav-item').forEach(i=>i.classList.remove('active','adm'));
+  if(el){el.classList.add('active','adm');}
+  ({overview:renderAdminOverview,students:renderAdminStudents,lecturers:renderAdminLecturers,
+    courses:renderAdminCourses,allentries:renderAdminAllEntries})[view]?.();
+}
+
+function renderAdminOverview(){
+  const students=Object.values(DB.users).filter(u=>u.role==='student');
+  const lecs=Object.values(DB.users).filter(u=>u.role==='lecturer');
+  const courses=Object.values(DB.courses);
+  let totalE=0,submitted=0,reviewed=0;
+  Object.values(DB.entries).forEach(e=>Object.values(e).forEach(en=>{totalE++;if(en.status==='submitted')submitted++;if(en.status==='reviewed')reviewed++;}));
+  document.getElementById('mainContent').innerHTML=`
+    <div class="stats-strip">
+      <div class="stat-card"><div class="stat-value">${students.length}</div><div class="stat-label">Students</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:var(--accent2)">${lecs.length}</div><div class="stat-label">Lecturers</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:var(--accent3)">${courses.length}</div><div class="stat-label">Courses</div></div>
+      <div class="stat-card"><div class="stat-value">${totalE}</div><div class="stat-label">Total Entries</div></div>
+    </div>
+    <div class="stats-strip" style="grid-template-columns:1fr 1fr;">
+      <div class="stat-card"><div class="stat-value">${submitted}</div><div class="stat-label">Awaiting Review</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:var(--purple)">${reviewed}</div><div class="stat-label">Reviewed</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">🛡 Admin Dashboard</div>
+      <p style="color:var(--text-muted);line-height:1.8;">Manage the entire platform — students, lecturers, courses, and all submissions.</p>
+      <div style="display:flex;gap:.8rem;margin-top:1.5rem;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="openAddLecturerModal()">＋ Add Lecturer</button>
+        <button class="btn btn-outline" onclick="openAddCourseModal()">＋ Add Course</button>
+      </div>
+    </div>`;
+}
+
+function renderAdminStudents(){
+  const students=Object.values(DB.users).filter(u=>u.role==='student');
+  document.getElementById('mainContent').innerHTML=`
+    <div class="panel">
+      <div class="panel-title">🎓 All Students (${students.length})</div>
+      <div class="filter-bar">
+        <input type="text" placeholder="Search name or ID…" oninput="filterTable(this,'studentsTable')"/>
+        <select onchange="filterTableByCol(this,'studentsTable',2)">
+          <option value="">All Courses</option>
+          ${Object.keys(DB.courses).map(c=>`<option value="${c}">${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="table-wrap"><table id="studentsTable">
+        <thead><tr><th>Name</th><th>Student ID</th><th>Course</th><th>Entries</th><th>Submitted</th><th>Action</th></tr></thead>
+        <tbody>${students.map(u=>{
+          const ents=DB.entries[u.id]||{};
+          const tot=Object.keys(ents).length;
+          const sub=Object.values(ents).filter(e=>e.status==='submitted'||e.status==='reviewed').length;
+          return `<tr>
+            <td>${u.name}</td>
+            <td style="font-family:'DM Mono',monospace;font-size:.82rem;">${u.id}</td>
+            <td><span class="tag tag-course">${u.course||'—'}</span></td>
+            <td>${tot}</td><td>${sub}</td>
+            <td>
+              <button class="btn btn-outline" style="padding:.3rem .7rem;font-size:.78rem;" onclick="openStudentViewModal('${u.id}')">View</button>
+              <button class="btn btn-danger" style="padding:.3rem .7rem;font-size:.78rem;margin-left:.4rem;" onclick="deleteUser('${u.id}')">Del</button>
+            </td></tr>`;
+        }).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function renderAdminLecturers(){
+  const lecs=Object.values(DB.users).filter(u=>u.role==='lecturer');
+  document.getElementById('mainContent').innerHTML=`
+    <div class="panel">
+      <div class="panel-title">📋 Lecturers (${lecs.length})
+        <button class="btn btn-outline" style="padding:.4rem .9rem;font-size:.82rem;margin-left:auto;" onclick="openAddLecturerModal()">＋ Add Lecturer</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Lecturer ID</th><th>Courses</th><th>Action</th></tr></thead>
+        <tbody>${lecs.map(u=>`<tr>
+          <td>${u.name}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:.82rem;">${u.id}</td>
+          <td>${(u.courses||[]).map(c=>`<span class="tag tag-course" style="margin-right:.3rem;">${c}</span>`).join('')||'—'}</td>
+          <td><button class="btn btn-danger" style="padding:.3rem .7rem;font-size:.78rem;" onclick="deleteUser('${u.id}')">Remove</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function renderAdminCourses(){
+  const courses=Object.values(DB.courses);
+  document.getElementById('mainContent').innerHTML=`
+    <div class="panel">
+      <div class="panel-title">📚 Courses (${courses.length})
+        <button class="btn btn-outline" style="padding:.4rem .9rem;font-size:.82rem;margin-left:auto;" onclick="openAddCourseModal()">＋ Add Course</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Code</th><th>Name</th><th>Lecturer</th><th>Students</th><th>Action</th></tr></thead>
+        <tbody>${courses.map(c=>{
+          const lec=DB.lecturers[c.lecturerId];
+          const count=Object.values(DB.users).filter(u=>u.role==='student'&&u.course===c.code).length;
+          return `<tr>
+            <td><span class="tag tag-course">${c.code}</span></td>
+            <td>${c.name}</td>
+            <td>${lec?lec.name:'Unassigned'}</td>
+            <td>${count}</td>
+            <td><button class="btn btn-danger" style="padding:.3rem .7rem;font-size:.78rem;" onclick="deleteCourse('${c.code}')">Remove</button></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function renderAdminAllEntries(){
+  const rows=[];
+  Object.keys(DB.entries).forEach(uid=>{
+    const user=DB.users[uid];
+    if(!user||user.role!=='student') return;
+    Object.keys(DB.entries[uid]).forEach(wk=>{
+      const e=DB.entries[uid][wk];
+      if(e) rows.push({uid,wk,e,user});
+    });
+  });
+  rows.sort((a,b)=>new Date(b.e.savedAt)-new Date(a.e.savedAt));
+  document.getElementById('mainContent').innerHTML=`
+    <div class="panel">
+      <div class="panel-title">📄 All Entries (${rows.length})</div>
+      <div class="filter-bar">
+        <input type="text" placeholder="Search student or experiment…" oninput="filterTable(this,'allEntriesTable')"/>
+        <select onchange="filterTableByCol(this,'allEntriesTable',4)">
+          <option value="">All Statuses</option>
+          <option value="draft">Draft</option>
+          <option value="submitted">Submitted</option>
+          <option value="reviewed">Reviewed</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table id="allEntriesTable">
+        <thead><tr><th>Student</th><th>ID</th><th>Course</th><th>Week</th><th>Status</th><th>Experiment</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody>${rows.map(({uid,wk,e,user})=>`<tr>
+          <td>${user.name}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:.78rem;">${uid}</td>
+          <td><span class="tag tag-course">${user.course||'—'}</span></td>
+          <td><span class="tag tag-week">${wk}</span></td>
+          <td><span class="status-badge ${e.status==='reviewed'?'status-reviewed':e.status==='submitted'?'status-submitted':'status-draft'}">${e.status}</span></td>
+          <td>${e.title||'—'}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:.78rem;">${e.date||'—'}</td>
+          <td><button class="btn btn-outline" style="padding:.3rem .7rem;font-size:.78rem;" onclick="openAdminEntryModal('${uid}','${wk}')">View</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function openStudentViewModal(uid){
+  const user=DB.users[uid];
+  const entries=DB.entries[uid]||{};
+  document.getElementById('modalBox').innerHTML=`
+    <div class="modal-title">🎓 ${user.name}</div>
+    <div style="font-family:'DM Mono',monospace;font-size:.8rem;color:var(--text-muted);margin-bottom:1.2rem;">
+      ID: ${uid} · Course: ${user.course||'—'}</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Week</th><th>Experiment</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>${Object.keys(entries).map(wk=>{const e=entries[wk];return`<tr>
+        <td><span class="tag tag-week">${wk}</span></td>
+        <td>${e.title||'—'}</td>
+        <td><span class="status-badge ${e.status==='reviewed'?'status-reviewed':e.status==='submitted'?'status-submitted':'status-draft'}">${e.status}</span></td>
+        <td style="font-family:'DM Mono',monospace;font-size:.8rem;">${e.date||'—'}</td>
+      </tr>`}).join('')}</tbody>
+    </table></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModalDirect()">Close</button></div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openAdminEntryModal(uid,wk){
+  const e=(DB.entries[uid]||{})[wk]||{};
+  const user=DB.users[uid]||{};
+  document.getElementById('modalBox').innerHTML=`
+    <div class="modal-title">${wk} — ${user.name}</div>
+    <div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--text-muted);margin-bottom:1.2rem;">
+      ${e.title||''} · ${e.date||''} · <span class="status-badge ${e.status==='reviewed'?'status-reviewed':e.status==='submitted'?'status-submitted':'status-draft'}">${e.status}</span></div>
+    <div class="view-section"><div class="section-label obs"><span class="section-dot dot-obs"></span>Observation</div><div class="view-text">${e.observation||'—'}</div></div>
+    <div class="view-section"><div class="section-label proc"><span class="section-dot dot-proc"></span>Procedure</div><div class="view-text">${e.procedure||'—'}</div></div>
+    <div class="view-section"><div class="section-label res"><span class="section-dot dot-res"></span>Results / Conclusion</div><div class="view-text">${e.result||'—'}</div></div>
+    ${e.feedback?`<div class="feedback-box"><div class="section-label" style="color:var(--purple);margin-bottom:.5rem;">📝 Lecturer Feedback</div>
+      <div class="feedback-display">${e.feedback}</div></div>`:''}
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModalDirect()">Close</button></div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openAddLecturerModal(){
+  document.getElementById('modalBox').innerHTML=`
+    <div class="modal-title">＋ Add Lecturer</div>
+    <div class="form-group"><label>Full Name</label><input type="text" id="ml_name" placeholder="Dr. Jane Doe"/></div>
+    <div class="form-group"><label>Lecturer ID</label><input type="text" id="ml_id" placeholder="LEC-003"/></div>
+    <div class="form-group"><label>Assign Course</label>
+      <select id="ml_course"><option value="">— Select Course —</option>
+        ${Object.values(DB.courses).map(c=>`<option value="${c.code}">${c.name} (${c.code})</option>`).join('')}
+      </select></div>
+    <div class="form-group"><label>Password</label><input type="password" id="ml_pass" placeholder="Set a password"/></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button>
+      <button class="btn btn-primary" style="width:auto;padding:.7rem 1.5rem;" onclick="addLecturer()">Add Lecturer</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function addLecturer(){
+  const name=document.getElementById('ml_name').value.trim();
+  const id=document.getElementById('ml_id').value.trim().toUpperCase();
+  const course=document.getElementById('ml_course').value;
+  const pass=document.getElementById('ml_pass').value;
+  if(!name||!id||!pass){showToast('Please fill in all required fields.');return;}
+  if(DB.users[id]){showToast('ID already exists!');return;}
+  const lec={name,id,role:'lecturer',pass,courses:course?[course]:[]};
+  DB.users[id]=lec;DB.lecturers[id]=lec;
+  if(course&&DB.courses[course]) DB.courses[course].lecturerId=id;
+  DB.save();closeModalDirect();
+  showToast('✓ Lecturer added!');renderAdminLecturers();
+}
+
+function openAddCourseModal(){
+  const lecs=Object.values(DB.lecturers);
+  document.getElementById('modalBox').innerHTML=`
+    <div class="modal-title">＋ Add Course</div>
+    <div class="form-group"><label>Course Code</label><input type="text" id="mc_code" placeholder="e.g. PHY301"/></div>
+    <div class="form-group"><label>Course Name</label><input type="text" id="mc_name" placeholder="e.g. Physics 301"/></div>
+    <div class="form-group"><label>Assign Lecturer</label>
+      <select id="mc_lec"><option value="">— Unassigned —</option>
+        ${lecs.map(l=>`<option value="${l.id}">${l.name} (${l.id})</option>`).join('')}
+      </select></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button>
+      <button class="btn btn-primary" style="width:auto;padding:.7rem 1.5rem;" onclick="addCourse()">Add Course</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function addCourse(){
+  const code=document.getElementById('mc_code').value.trim().toUpperCase();
+  const name=document.getElementById('mc_name').value.trim();
+  const lecId=document.getElementById('mc_lec').value;
+  if(!code||!name){showToast('Please fill in all fields.');return;}
+  if(DB.courses[code]){showToast('Course code already exists!');return;}
+  DB.courses[code]={code,name,lecturerId:lecId};
+  if(lecId&&DB.lecturers[lecId]){
+    if(!DB.lecturers[lecId].courses) DB.lecturers[lecId].courses=[];
+    if(!DB.lecturers[lecId].courses.includes(code)) DB.lecturers[lecId].courses.push(code);
+    DB.users[lecId]=DB.lecturers[lecId];
+  }
+  DB.save();populateCourseDropdown();closeModalDirect();
+  showToast('✓ Course added!');renderAdminCourses();
+}
+
+function deleteUser(id){
+  if(!confirm(`Remove user ${id}? This cannot be undone.`)) return;
+  delete DB.users[id];delete DB.entries[id];delete DB.lecturers[id];
+  DB.save();showToast('✓ User removed');
+  if(currentView==='students') renderAdminStudents();
+  else if(currentView==='lecturers') renderAdminLecturers();
+}
+
+function deleteCourse(code){
+  if(!confirm(`Remove course ${code}?`)) return;
+  delete DB.courses[code];DB.save();populateCourseDropdown();
+  showToast('✓ Course removed');renderAdminCourses();
+}
+
+// ── MODAL & UTILS ──
+function closeModal(e){if(e.target===document.getElementById('modalOverlay'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modalOverlay').classList.remove('open');}
+function filterTable(input,tableId){
+  const val=input.value.toLowerCase();
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(val)?'':'none';});
+}
+function filterTableByCol(sel,tableId,colIdx){
+  const val=sel.value.toLowerCase();
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach(r=>{
+    r.style.display=(!val||r.cells[colIdx].textContent.toLowerCase().includes(val))?'':'none';});
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+seedData();
+</script>
+</body>
+</html>
